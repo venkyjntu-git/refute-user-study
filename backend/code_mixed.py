@@ -52,11 +52,11 @@ CODE_MIXED = {
                 "सकती है या उसमें सिर्फ़ एक element हो सकता है।"
             ),
             "Gujarati": (
-                "`has_large_change(readings, T)` નામનું function લખો, જે integers ની "
-                "એક list `readings` અને એક positive integer `T` લે છે. જો `readings` "
-                "ના કોઈ પણ consecutive elements ની pair વચ્ચેનો absolute difference "
-                "`T` કરતાં greater હોય, તો તે `True` return કરે છે, નહીં તો `False`. "
-                "List empty હોઈ શકે છે અથવા તેમાં ફક્ત એક જ element હોઈ શકે છે."
+               "Function has_large_change(readings, T) લખો, જે readings નામ નું integer list" 
+               "અને એક positive integer T લે. જો readings ના કોઈ ક્રમિક ઘટકો ની જોડી"
+               "વચ્ચેનો સંપૂર્ણ તફાવત T કરતાં મોટો હોય, તો તે True return કરે, અન્યથા False." 
+               "List ખાલી હોઈ શકે અથવા એક જ ઘટક ધરાવી શકે."
+
             ),
             "German": (
                 "Schreiben Sie eine Funktion `has_large_change(readings, T)`, die eine "
@@ -115,18 +115,16 @@ CODE_MIXED = {
                 "recording को review की ज़रूरत है तो `True` return करता है, वरना `False`।"
             ),
             "Gujarati": (
-                "એક hospital નું patient monitor દર second એક વાર patient નો heart "
-                "rate, beats per minute (bpm) માં, record કરે છે. Healthy heart rate એક "
-                "second થી બીજી second સુધી ફક્ત થોડો જ બદલાય છે. Hospital ની clinical "
-                "guidelines કહે છે કે જો કોઈ પણ બે consecutive readings વચ્ચે heart rate "
-                "ક્યારેય `T` bpm કરતાં વધારે બદલાય, તો nurse એ તે recording ને review "
-                "કરવું જ પડે: અચાનક drop નો અર્થ હોઈ શકે કે heart fail થઈ રહ્યું છે, "
-                "અને અચાનક rise નો અર્થ હોઈ શકે કે patient distress માં છે. Recording "
-                "empty હોઈ શકે છે અથવા તેમાં ફક્ત એક જ reading હોઈ શકે છે, ઉદાહરણ તરીકે "
-                "જો monitor હમણાં જ attach કર્યું હોય. `has_large_change(readings, T)` "
-                "નામનું function લખો, જે readings ની list (whole numbers) અને threshold "
-                "`T` (એક positive whole number) લે છે, અને જો recording ને review ની "
-                "જરૂર હોય તો `True` return કરે છે, નહીં તો `False`."
+                "એક ચિકિત્સાલય  નું patient monitor દર્દીનો  ધબકારાનો દર, beats per minute (bpm) માં,"
+                "દર second એ  એક વખત નોંધ  કરે છે. એક સ્વસ્થ  હૃદયના ધબકારાનો દર એક second થી"
+                "બીજા second સુધી માત્ર થોડો જ બદલાય છે. ચિકિત્સાલય ની ક્લિનિકલ માર્ગદર્શિકા કહે છે કે" 
+                "પરિચારિકા એ recording ની તપાસણી કરવી જોઈએ જો હૃદયના ધબકારાનો દર ક્યારેય"
+                "બે સળંગ readings વચ્ચે T bpm કરતાં વધુ બદલાય: અચાનક ઘટાડા નો અર્થ હૃદય નિષ્ફળ"
+                "થઈ રહ્યું છે એવું થઈ શકે, અને અચાનક ઉછાળા નો અર્થ દર્દી પીડા માં છે એવું થઈ શકે."
+                "Recording ખાલી હોઈ શકે અથવા એક જ reading ધરાવી શકે, ઉદાહરણ તરીકે જો monitor હમણાં જ"
+                "જોડવામાં આવ્યું હોઈ શકે. Function has_large_change(readings, T) લખો," 
+                "જે readings નું list (whole numbers) અને threshold T (ધન પૂર્ણાંક સંખ્યા) લે,"
+                "અને જો recording ને સમીક્ષા ની જરૂર હોય તો True return કરે, અન્યથા False return કરે."
             ),
             "German": (
                 "Der Patientenmonitor eines Krankenhauses erfasst einmal pro Sekunde die "
@@ -169,10 +167,9 @@ CODE_MIXED = {
                 "छोटी (smallest) position return कीजिए।"
             ),
             "Gujarati": (
-                "`largest(nums)` લખો, જે numbers ની એક non-empty list લે છે અને તેની "
-                "largest value ની position return કરે છે; positions ને 1 થી ગણવાની "
-                "છે. જો largest value એક કરતાં વધુ વાર આવે, તો એમાંથી સૌથી নાની "
-                "(smallest) position return કરો."
+                "`largest(nums)` નામ નો  function લખો, જે numbers નું non-empty list લે અને તેમાંના" 
+                "largest value નું position return કરે. Positions ની ગણતરી 1થી શરૂ કરવી. જો largest value"
+                "એક કરતાં વધુ વખત આવે, તો તેવાં positions માં થી સૌથી નાનું position return કરવું"
             ),
             "German": (
                 "Schreiben Sie eine Funktion `largest(nums)`, die eine nicht-leere Liste "
@@ -217,14 +214,13 @@ CODE_MIXED = {
                 "कीजिए।"
             ),
             "Gujarati": (
-                "India ની સૌથી ઠંડી વસવાટવાળી જગ્યાઓમાંની એક, Leh માં એક weather "
-                "station January ની દરેક રાતનું lowest temperature, degrees Celsius "
-                "માં, એક decimal place સુધી record કરે છે. List માં ઓછામાં ઓછી 1 entry "
-                "છે; તે 1 January ની રાતથી શરૂ થાય છે અને દરેક રાત માટે એક entry છે, "
-                "છેલ્લે record થયેલી રાત સુધી. District administration જાણવા માંગે છે "
-                "કે કઈ રાત સૌથી warm હતી. `warmest(temps)` લખો, જે list લે છે અને સૌથી "
-                "warm રાતની January ની date return કરે છે. જો એક કરતાં વધુ રાતો સરખી "
-                "warm હોય, તો સૌથી પહેલી (earliest) date return કરો."
+                "લેહ માંનું એક હવામાન કેન્દ્ર, જે ભારત ના સૌથી ઠંડા વસવાટવાળી જગ્યા માં નું એક છે,"
+                "January ની દરેક રાતનું ન્યૂનતમ તાપમાન, degrees Celsius માં એક દશાંશ સ્થાન સુધી,"
+                "record કરે છે. List માં ઓછામાં ઓછી 1 નોંધ હોય છે, તે 1 January ની રાતથી શરૂ થાય છે અને સૌથી તાજેતરમાં record"
+                "થયેલી રાત સુધી દરેક રાત માટે એક નોંધ હોય છે. જિલ્લા વહીવટીતંત્ર જાણવા માગે છે કે કઈ રાત સૌથી હૂંફાળી હતી."
+                "warmest(temps)નામ નો  function લખો, જે એક list લે અને January ની"
+                "સૌથી હૂંફાળી રાત ની તારીખ return કરે."
+                "જો એક કરતાં વધુ રાતો સમાન રીતે હૂંફાળી હોય, તો સૌથી પહેલી આવતી તારીખ return કરવી."
             ),
             "German": (
                 "Eine Wetterstation in Kühnhaide / Sachsen, einem der kältesten "
