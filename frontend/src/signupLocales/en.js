@@ -7,11 +7,11 @@ export default {
     "You are invited to take part in a research study on how task descriptions affect introductory programming students' understanding of buggy programs.",
   involvesLabel: "What it involves:",
   involves:
-    "one supervised lab session of about 60 minutes, where you attempt two programming tasks (read a specification, trace a buggy program, give an input that makes it fail). You may switch between English and an available local-language (Tamil, Telugu, German, Gujarati, Hindi) description.",
+    "one supervised or virtual lab session of about 60 minutes, where you attempt two programming tasks (read a specification, trace a buggy program, give an input that makes it fail). You may switch between English and an available local-language (Tamil, Telugu, German, Gujarati, Hindi) description.",
   voluntary:
     "Participation is voluntary. Declining or stopping will not affect your grades, academic standing, or relationship with your institution or instructor. It is not a graded assessment. There is no payment or academic credit.",
   signupOnly:
-    "This form is only for sign-up. Your contact details here are kept separately from your study responses. You will receive the full Participant Information Sheet and sign a written consent form at the session before anything is recorded.",
+    "This form is only for sign-up. Your contact details here are kept separately from your study responses.",
   coordinatorsLabel: "Coordinators:",
   coordinators: [
     "Nimisha Agarwal, Lecturer, IITRAM, Ahmedabad, India",
@@ -62,10 +62,12 @@ export default {
     programme: "Please enter your programme and branch.",
     language: "Please select the programming language you are currently enrolled in.",
     consents: "Please tick all the consent statements to sign up.",
+    consentLanguage: "Please select a language for the consent form.",
   },
   thanksTitle: "Thank you for signing up",
   thanks:
     "The local study contact will email you the session details and the full Participant Information Sheet. Signing up does not oblige you to take part; you can withdraw at any time before or during the session.",
   continue: "Continue to demo video",
-  languagePicker: "Language",
+  languagePicker: "Language of the consent form",
+  selectLanguage: "Select a language",
 };

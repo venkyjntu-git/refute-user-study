@@ -27,8 +27,10 @@ function RadioGroup({ name, options, value, onChange }) {
 }
 
 export default function SignUpForm({ onDone }) {
-  const [locale, setLocale] = useState(DEFAULT_SIGNUP_LOCALE);
-  const t = SIGNUP_LOCALES[locale];
+  // The page is always English; only the consent section follows the picker.
+  const [locale, setLocale] = useState("");   // nothing shown until a language is chosen
+  const t = SIGNUP_LOCALES[DEFAULT_SIGNUP_LOCALE];
+  const c = locale ? SIGNUP_LOCALES[locale] : null;
   const [fullName, setFullName] = useState("");
   const [rollNumber, setRollNumber] = useState("");
   const [email, setEmail] = useState("");
@@ -41,6 +43,9 @@ export default function SignUpForm({ onDone }) {
   const [error, setError] = useState(null);
   const [submitted, setSubmitted] = useState(false);
 
+  // Sign-up stays disabled until a consent language is chosen and every statement is ticked.
+  const consentComplete = !!c && c.consents.every((_, i) => consents[i]);
+
   const handleSubmit = async () => {
     if (!fullName.trim()) return setError(t.errors.name);
     if (!rollNumber.trim()) return setError(t.errors.roll);
@@ -48,7 +53,8 @@ export default function SignUpForm({ onDone }) {
     if (!institute) return setError(t.errors.institute);
     if (!programme.trim()) return setError(t.errors.programme);
     if (!language) return setError(t.errors.language);
-    if (!t.consents.every((_, i) => consents[i])) return setError(t.errors.consents);
+    if (!c) return setError(t.errors.consentLanguage);
+    if (!c.consents.every((_, i) => consents[i])) return setError(t.errors.consents);
     setLoading(true);
     setError(null);
     try {
@@ -61,7 +67,7 @@ export default function SignUpForm({ onDone }) {
         programme_branch: programme.trim(),
         programming_language: language,
         consent_language: locale,
-        consent_statements: t.consents,   // exact text agreed to, in the language shown
+        consent_statements: c.consents,   // exact text agreed to, in the language shown
       });
       setSubmitted(true);
     } catch (e) {
@@ -83,15 +89,6 @@ export default function SignUpForm({ onDone }) {
 
   return (
     <div className="card">
-      <div className="choice-group">
-        <label htmlFor="su-locale">{t.languagePicker}</label>
-        <select id="su-locale" value={locale} onChange={(e) => setLocale(e.target.value)}>
-          {Object.entries(SIGNUP_LOCALES).map(([code, l]) => (
-            <option key={code} value={code}>{l.label}</option>
-          ))}
-        </select>
-      </div>
-
       <h1>{t.title}</h1>
       <p>{t.intro}</p>
       <p><strong>{t.involvesLabel}</strong> {t.involves}</p>
@@ -135,22 +132,35 @@ export default function SignUpForm({ onDone }) {
       <p><strong>{t.wageLabel}</strong> {t.wage}</p>
 
       <h3 className="form-section">{t.confirmAll}</h3>
-      {(t.consentHeader || []).map((line) => <p key={line}>{line}</p>)}
-      <p>{t.consentIntro}</p>
-      <div className="choice-group">
-        {t.consents.map((text, i) => (
-          <label key={i} className="choice">
-            <input
-              type="checkbox" checked={!!consents[i]}
-              onChange={(e) => setConsents({ ...consents, [i]: e.target.checked })}
-            />
-            {text}
-          </label>
+      <label htmlFor="su-locale">{t.languagePicker} *</label>
+      <select id="su-locale" value={locale} onChange={(e) => setLocale(e.target.value)}>
+        <option value="" disabled>{t.selectLanguage}</option>
+        {Object.entries(SIGNUP_LOCALES).map(([code, l]) => (
+          <option key={code} value={code}>{l.label}</option>
         ))}
-      </div>
+      </select>
+
+      {c && (
+        <>
+          <h3 className="form-section">{c.confirmAll}</h3>
+          {(c.consentHeader || []).map((line) => <p key={line}>{line}</p>)}
+          <p>{c.consentIntro}</p>
+          <div className="choice-group">
+            {c.consents.map((text, i) => (
+              <label key={i} className="choice">
+                <input
+                  type="checkbox" checked={!!consents[i]}
+                  onChange={(e) => setConsents({ ...consents, [i]: e.target.checked })}
+                />
+                {text}
+              </label>
+            ))}
+          </div>
+        </>
+      )}
 
       {error && <div className="error-banner">{error}</div>}
-      <button onClick={handleSubmit} disabled={loading}>
+      <button onClick={handleSubmit} disabled={loading || !consentComplete}>
         {loading ? t.submitting : t.submit}
       </button>
     </div>
