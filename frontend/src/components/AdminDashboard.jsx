@@ -440,9 +440,8 @@ function Downloads({ filters, onError }) {
   const get = async (d) => {
     setBusy(d.path);
     try {
-      // Only the session summary is filtered server-side.
-      const path = d.path.endsWith("session_summary.csv") ? withFilters(d.path, filters) : d.path;
-      await adminApi.download(path, d.file);
+      // Every export honours the dashboard filters (sign-ups: institute only).
+      await adminApi.download(withFilters(d.path, filters), d.file);
     } catch (e) {
       onError(e);
     } finally {

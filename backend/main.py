@@ -980,6 +980,13 @@ def admin_login(req: schemas.AdminLoginRequest):
 Completion = Optional[Literal["both", "one", "none"]]
 
 
+def _filtered_session_ids(db, institute, completion):
+    """Session ids matching the dashboard filters; None when unfiltered."""
+    if not (institute or completion):
+        return None
+    return {r["session_id"] for r in analysis.session_rows(db, institute or None, completion)}
+
+
 @app.get("/api/admin/analysis", dependencies=[Depends(auth.require_admin)])
 def admin_analysis(institute: str = None, completion: Completion = None,
                    db: Session = Depends(get_db)):
@@ -1025,7 +1032,7 @@ def export_session_summary_csv(institute: str = None, completion: Completion = N
 
 
 @app.get("/api/admin/signups.csv", dependencies=[Depends(auth.require_admin)])
-def export_signups_csv(db: Session = Depends(get_db)):
+def export_signups_csv(institute: str = None, db: Session = Depends(get_db)):
     """Sign-up contact details, one row per sign-up — kept apart from the
     study-response exports."""
     import io
@@ -1038,7 +1045,10 @@ def export_signups_csv(db: Session = Depends(get_db)):
     buf = io.StringIO()
     writer = csv.writer(buf)
     writer.writerow(columns)
-    for s in db.query(models.SignUp).order_by(models.SignUp.id).all():
+    q = db.query(models.SignUp)
+    if institute:
+        q = q.filter(models.SignUp.institute == institute)
+    for s in q.order_by(models.SignUp.id).all():
         writer.writerow([
             s.created_at.isoformat() if c == "created_at" and s.created_at else getattr(s, c)
             for c in columns
@@ -1069,7 +1079,8 @@ def get_session_events(session_id: int, db: Session = Depends(get_db)):
 
 
 @app.get("/api/admin/export.csv", dependencies=[Depends(auth.require_admin)])
-def export_csv(db: Session = Depends(get_db)):
+def export_csv(institute: str = None, completion: Completion = None,
+               db: Session = Depends(get_db)):
     """
     Flat CSV of every event across all sessions — one row per event — for
     quick import into pandas/R/SPSS for the study analysis.
@@ -1086,6 +1097,10 @@ def export_csv(db: Session = Depends(get_db)):
         .order_by(models.StepEvent.session_id, models.StepEvent.timestamp)
         .all()
     )
+
+    ids = _filtered_session_ids(db, institute, completion)
+    if ids is not None:
+        rows = [r for r in rows if r[1].id in ids]
 
     buf = io.StringIO()
     writer = csv.writer(buf)
@@ -1113,7 +1128,8 @@ def export_csv(db: Session = Depends(get_db)):
 
 
 @app.get("/api/admin/trace_export.csv", dependencies=[Depends(auth.require_admin)])
-def export_trace_csv(db: Session = Depends(get_db)):
+def export_trace_csv(institute: str = None, completion: Completion = None,
+                     db: Session = Depends(get_db)):
     """
     Cell-level CSV of every step-2 CONTROL-FLOW answer — one row per
     (session, sample input, source line) — for the tracing analysis. Each
@@ -1138,6 +1154,10 @@ def export_trace_csv(db: Session = Depends(get_db)):
         .order_by(models.StepEvent.session_id, models.StepEvent.timestamp)
         .all()
     )
+
+    ids = _filtered_session_ids(db, institute, completion)
+    if ids is not None:
+        rows = [r for r in rows if r[1].id in ids]
 
     buf = io.StringIO()
     writer = csv.writer(buf)
@@ -1183,7 +1203,8 @@ def export_trace_csv(db: Session = Depends(get_db)):
 
 
 @app.get("/api/admin/data_flow_export.csv", dependencies=[Depends(auth.require_admin)])
-def export_data_flow_csv(db: Session = Depends(get_db)):
+def export_data_flow_csv(institute: str = None, completion: Completion = None,
+                         db: Session = Depends(get_db)):
     """
     Cell-level CSV of every step-2 DATA-FLOW answer — one row per
     (session, sample input, true execution step, variable). Separate from
@@ -1205,6 +1226,10 @@ def export_data_flow_csv(db: Session = Depends(get_db)):
         .order_by(models.StepEvent.session_id, models.StepEvent.timestamp)
         .all()
     )
+
+    ids = _filtered_session_ids(db, institute, completion)
+    if ids is not None:
+        rows = [r for r in rows if r[1].id in ids]
 
     buf = io.StringIO()
     writer = csv.writer(buf)
@@ -1251,7 +1276,8 @@ def export_data_flow_csv(db: Session = Depends(get_db)):
 
 
 @app.get("/api/admin/spec_view_export.csv", dependencies=[Depends(auth.require_admin)])
-def export_spec_view_csv(db: Session = Depends(get_db)):
+def export_spec_view_csv(institute: str = None, completion: Completion = None,
+                         db: Session = Depends(get_db)):
     """One row per spec view / English <-> code-mixed switch, with the study
     variant and participant survey alongside, for RQ3."""
     import io
@@ -1266,6 +1292,10 @@ def export_spec_view_csv(db: Session = Depends(get_db)):
         .order_by(models.SpecViewEvent.session_id, models.SpecViewEvent.timestamp)
         .all()
     )
+
+    ids = _filtered_session_ids(db, institute, completion)
+    if ids is not None:
+        rows = [r for r in rows if r[1].id in ids]
 
     buf = io.StringIO()
     writer = csv.writer(buf)
