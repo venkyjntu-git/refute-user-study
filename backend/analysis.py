@@ -142,6 +142,24 @@ def _session_row(sess, part, task, evs, views) -> dict:
     success = bool(sess.counter_example_completed)
     closed = success or bool(limit and len(s3_subs) >= limit)
 
+    # Time on each step, counting a step the student stopped on: from its
+    # first 'shown' to its completion, or to their last recorded activity.
+    stamps = [e.timestamp for e in evs] + [v.timestamp for v in views]
+    last_at = max(stamps) if stamps else None
+    if closed:
+        stopped_at = "finished"
+    elif s2_sub:
+        stopped_at = "step3"
+    elif sess.io_pairs_completed:
+        stopped_at = "step2"
+    else:
+        stopped_at = "step1"
+    s1_end = s1_first_ok.timestamp if s1_first_ok else (last_at if stopped_at == "step1" else None)
+    s2_end = s2_sub.timestamp if s2_sub else (last_at if stopped_at == "step2" else None)
+    s3_end = (s3_subs[-1].timestamp if s3_subs else None) if closed else (
+        last_at if stopped_at == "step3" else None)
+    started_at = s1_shown[0].timestamp if s1_shown else sess.created_at
+
     # Code-mixed switching
     mixed = [v for v in views if v.version == "mixed"]
     switches = sum(1 for a, b in zip(views, views[1:]) if a.version != b.version and a.step == b.step)
@@ -195,6 +213,14 @@ def _session_row(sess, part, task, evs, views) -> dict:
                                s3_subs[-1].timestamp if s3_subs else None),
         "s3_how_found": [p.get("how_found") for p in s3_payloads if p.get("how_found")],
         "s3_inputs": [p.get("call") for p in s3_payloads],
+        # time per step including an unfinished one (Time tab)
+        "stopped_at": stopped_at,   # "step1" | "step2" | "step3" | "finished"
+        "t1_seconds": _seconds(s1_shown[0].timestamp if s1_shown else None, s1_end),
+        "t2_seconds": _seconds(s2_shown[0].timestamp if s2_shown else None, s2_end),
+        "t3_seconds": _seconds(s3_shown[0].timestamp if s3_shown else None, s3_end),
+        "total_seconds": _seconds(started_at, s3_end if closed else last_at),
+        "started_at": started_at.isoformat() if started_at else None,
+        "last_activity_at": last_at.isoformat() if last_at else None,
         # code-mixed
         "switched_to_mixed": bool(mixed),
         "spec_switches": switches,

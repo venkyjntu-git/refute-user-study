@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { adminApi, adminToken, AuthError, withFilters } from "../api";
+import AdminCharts from "./AdminCharts";
+import AdminTimes from "./AdminTimes";
 
 // Research dashboard: descriptive results along the paper's RQs, the
 // per-session responses, and the CSV exports. Reached at ?mode=admin and
@@ -532,7 +534,7 @@ export default function AdminDashboard() {
       </div>
 
       <div className="admin-tabs" role="tablist">
-        {[["results", "Results"], ["responses", "Responses"], ["downloads", "Downloads"]].map(([k, label]) => (
+        {[["results", "Results"], ["charts", "Charts"], ["time", "Time"], ["responses", "Responses"], ["downloads", "Downloads"]].map(([k, label]) => (
           <button
             key={k}
             role="tab"
@@ -547,6 +549,8 @@ export default function AdminDashboard() {
 
       {error && <div className="error-banner">{error}</div>}
       {tab === "results" && analysis && <Results a={analysis} />}
+      {tab === "charts" && <AdminCharts completion={completion} onError={handleError} />}
+      {tab === "time" && <AdminTimes rows={responses} />}
       {tab === "responses" && <Responses rows={responses} />}
       {tab === "downloads" && <Downloads filters={{ institute, completion }} onError={handleError} />}
     </div>

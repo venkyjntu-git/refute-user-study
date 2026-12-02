@@ -550,3 +550,178 @@ label.choice input { margin-top: 3px; }
   height: 100%;
   border: 0;
 }
+
+/* --- admin: institute-wise charts (AdminCharts.jsx) --- */
+.chart {
+  position: relative;
+  margin-top: 8px;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 13px;
+  color: #666;
+  margin-bottom: 10px;
+}
+
+.chart-legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 6px;
+  vertical-align: -1px;
+}
+
+/* Label column + plot column; the grid and axis sit over the plot column. */
+.bar-plot,
+.seg-plot {
+  --label-w: 110px;
+  position: relative;
+}
+
+.bar-grid,
+.bar-axis {
+  position: absolute;
+  left: var(--label-w);
+  right: 72px;
+}
+
+.bar-grid { top: 0; bottom: 22px; pointer-events: none; }
+.bar-grid span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid #e7e7e7;
+}
+.bar-grid span:first-child { border-left-color: #c2c2c2; }
+
+.bar-axis { position: relative; height: 22px; margin-left: var(--label-w); left: 0; margin-right: 72px; }
+.bar-axis span {
+  position: absolute;
+  top: 4px;
+  transform: translateX(-50%);
+  font-size: 12px;
+  color: #666;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.bar-group,
+.seg-row {
+  display: grid;
+  grid-template-columns: var(--label-w) 1fr;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid #f2f2f2;
+}
+
+.seg-row { grid-template-columns: var(--label-w) 1fr 64px; gap: 0 8px; border-bottom: 0; }
+
+.bar-group-label {
+  font-size: 13px;
+  color: #191919;
+  padding-right: 10px;
+  overflow-wrap: anywhere;
+}
+
+.bar-group-bars { margin-right: 72px; position: relative; }
+
+.bar-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 18px;
+  margin: 2px 0;
+}
+
+.bar {
+  height: 14px;
+  border-radius: 0 4px 4px 0;
+  flex: none;
+  cursor: default;
+  outline-offset: 2px;
+}
+
+.bar-value {
+  font-size: 12px;
+  color: #191919;
+  margin-left: 6px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.seg-bar {
+  display: flex;
+  gap: 2px;
+  height: 28px;
+}
+
+.seg {
+  display: flex;
+  align-items: center;
+  padding-left: 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  min-width: 2px;
+  overflow: visible;
+  white-space: nowrap;
+}
+
+.seg-row .bar-value { margin-left: 0; color: #666; }
+
+.chart-tooltip {
+  position: absolute;
+  transform: translate(12px, -110%);
+  background: #191919;
+  color: #fff;
+  font-size: 12px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 5;
+}
+
+.chart-table { margin-top: 8px; font-size: 13px; }
+.chart-table summary { cursor: pointer; color: #2563eb; }
+
+@media (max-width: 560px) {
+  .bar-plot, .seg-plot { --label-w: 72px; }
+}
+
+/* --- admin: Time tab (AdminTimes.jsx) --- */
+input.time-search {
+  max-width: 280px;
+  margin: 14px 0 10px;
+  font-family: inherit;
+}
+
+.time-table { font-size: 13px; }
+.time-table th,
+.time-table td { padding: 5px 8px; }
+/* Long institute names wrap instead of widening the whole table. */
+.time-table td.time-institute { white-space: normal; min-width: 90px; max-width: 150px; }
+.time-table tr.student-first td { border-top: 2px solid #e3e3e6; }
+.time-table td.time-stopped { background: #fff7ed; color: #9a3412; font-weight: 600; }
+
+.time-sub {
+  display: block;
+  font-size: 11px;
+  color: #666;
+}
+
+.time-outcome {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.time-outcome.refuted { background: #dcfce7; color: #166534; }
+.time-outcome.attempts { background: #fef3c7; color: #92400e; }
+.time-outcome.gave-up { background: #fee2e2; color: #991b1b; }
