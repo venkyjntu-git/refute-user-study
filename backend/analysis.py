@@ -70,7 +70,24 @@ def _band(proficiency: Optional[int]) -> Optional[str]:
 # one row per study session
 # ---------------------------------------------------------------------------
 
-def session_rows(db: Session, institute: Optional[str] = None) -> List[dict]:
+# Participant-level completion filter: how many of their problems are
+# finished (refuted or out of Step 3 attempts — the same rule as s3_closed).
+COMPLETION_FILTERS = {"both": 2, "one": 1, "none": 0}
+
+
+def session_rows(db: Session, institute: Optional[str] = None,
+                 completion: Optional[str] = None) -> List[dict]:
+    rows = _all_session_rows(db, institute)
+    if completion in COMPLETION_FILTERS:
+        finished = defaultdict(int)
+        for r in rows:
+            finished[r["participant_id"]] += r["s3_closed"]
+        want = COMPLETION_FILTERS[completion]
+        rows = [r for r in rows if finished[r["participant_id"]] == want]
+    return rows
+
+
+def _all_session_rows(db: Session, institute: Optional[str]) -> List[dict]:
     q = (
         db.query(models.StudySession, models.Participant, models.Task)
         .join(models.Participant, models.StudySession.participant_id == models.Participant.id)
@@ -204,8 +221,9 @@ def _cell(rows: List[dict]) -> dict:
     }
 
 
-def analyse(db: Session, institute: Optional[str] = None) -> Dict:
-    rows = session_rows(db, institute)
+def analyse(db: Session, institute: Optional[str] = None,
+            completion: Optional[str] = None) -> Dict:
+    rows = session_rows(db, institute, completion)
     by = lambda **kw: [r for r in rows if all(r[k] == v for k, v in kw.items())]  # noqa: E731
 
     participants = {r["participant_id"] for r in rows}
@@ -384,7 +402,7 @@ def analyse(db: Session, institute: Optional[str] = None) -> Dict:
         by_institute[r["institute"]].add(r["participant_id"])
 
     return {
-        "filter": {"institute": institute},
+        "filter": {"institute": institute, "completion": completion},
         "overview": {
             "participants": len(participants),
             "participants_complete": len(complete),

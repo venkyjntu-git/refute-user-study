@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { adminApi, adminToken, AuthError } from "../api";
+import { adminApi, adminToken, AuthError, withFilters } from "../api";
 
 // Research dashboard: descriptive results along the paper's RQs, the
 // per-session responses, and the CSV exports. Reached at ?mode=admin and
@@ -426,14 +426,22 @@ const DOWNLOADS = [
     what: "Sign-up contact details (stored separately from study responses)." },
 ];
 
-function Downloads({ institute, onError }) {
+// Participant filter by how many of their two problems are finished
+// (backend analysis.COMPLETION_FILTERS); "" = everyone.
+const COMPLETION_OPTIONS = [
+  { value: "", label: "All participants" },
+  { value: "both", label: "Finished both problems" },
+  { value: "one", label: "Finished one problem" },
+  { value: "none", label: "Finished no problem" },
+];
+
+function Downloads({ filters, onError }) {
   const [busy, setBusy] = useState(null);
   const get = async (d) => {
     setBusy(d.path);
     try {
-      // Only the session summary is filtered by institute server-side.
-      const path = d.path.endsWith("session_summary.csv") && institute
-        ? `${d.path}?institute=${encodeURIComponent(institute)}` : d.path;
+      // Only the session summary is filtered server-side.
+      const path = d.path.endsWith("session_summary.csv") ? withFilters(d.path, filters) : d.path;
       await adminApi.download(path, d.file);
     } catch (e) {
       onError(e);
@@ -460,6 +468,7 @@ export default function AdminDashboard() {
   const [tab, setTab] = useState("results");
   const [institute, setInstitute] = useState("");
   const [institutes, setInstitutes] = useState([]);
+  const [completion, setCompletion] = useState("");
   const [analysis, setAnalysis] = useState(null);
   const [responses, setResponses] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -475,7 +484,9 @@ export default function AdminDashboard() {
     setError(null);
     try {
       const [a, r, inst] = await Promise.all([
-        adminApi.analysis(institute), adminApi.responses(institute), adminApi.institutes(),
+        adminApi.analysis({ institute, completion }),
+        adminApi.responses({ institute, completion }),
+        adminApi.institutes(),
       ]);
       setAnalysis(a);
       setResponses(r);
@@ -485,7 +496,7 @@ export default function AdminDashboard() {
     } finally {
       setLoading(false);
     }
-  }, [institute, handleError]);
+  }, [institute, completion, handleError]);
 
   useEffect(() => {
     if (loggedIn) load();
@@ -508,6 +519,9 @@ export default function AdminDashboard() {
           <select value={institute} onChange={(e) => setInstitute(e.target.value)} aria-label="Institute filter">
             <option value="">All institutes</option>
             {institutes.map((i) => <option key={i} value={i}>{i}</option>)}
+          </select>
+          <select value={completion} onChange={(e) => setCompletion(e.target.value)} aria-label="Completion filter">
+            {COMPLETION_OPTIONS.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
           </select>
           <button className="secondary" onClick={load} disabled={loading}>
             {loading ? "Loading..." : "Refresh"}
@@ -535,7 +549,7 @@ export default function AdminDashboard() {
       {error && <div className="error-banner">{error}</div>}
       {tab === "results" && analysis && <Results a={analysis} />}
       {tab === "responses" && <Responses rows={responses} />}
-      {tab === "downloads" && <Downloads institute={institute} onError={handleError} />}
+      {tab === "downloads" && <Downloads filters={{ institute, completion }} onError={handleError} />}
     </div>
   );
 }

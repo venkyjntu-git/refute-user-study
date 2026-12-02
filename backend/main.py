@@ -28,7 +28,7 @@ timestamp, so elapsed-time-per-step can be computed as
 submitted.timestamp - shown.timestamp (most recent 'shown' before that
 submission).
 """
-from typing import List
+from typing import List, Literal, Optional
 import datetime as dt
 import os
 import re
@@ -975,16 +975,23 @@ def admin_login(req: schemas.AdminLoginRequest):
                                       expires_in=auth.TOKEN_TTL_SECONDS)
 
 
+# Dashboard filter by how many of a participant's two problems are finished
+# (see analysis.COMPLETION_FILTERS); None = everyone.
+Completion = Optional[Literal["both", "one", "none"]]
+
+
 @app.get("/api/admin/analysis", dependencies=[Depends(auth.require_admin)])
-def admin_analysis(institute: str = None, db: Session = Depends(get_db)):
+def admin_analysis(institute: str = None, completion: Completion = None,
+                   db: Session = Depends(get_db)):
     """Descriptive results along the paper's RQs — see analysis.py."""
-    return analysis.analyse(db, institute or None)
+    return analysis.analyse(db, institute or None, completion)
 
 
 @app.get("/api/admin/responses", dependencies=[Depends(auth.require_admin)])
-def admin_responses(institute: str = None, db: Session = Depends(get_db)):
+def admin_responses(institute: str = None, completion: Completion = None,
+                    db: Session = Depends(get_db)):
     """One row per study session (participant x problem) for the dashboard."""
-    return analysis.session_rows(db, institute or None)
+    return analysis.session_rows(db, institute or None, completion)
 
 
 @app.get("/api/admin/institutes", dependencies=[Depends(auth.require_admin)])
@@ -994,14 +1001,15 @@ def admin_institutes(db: Session = Depends(get_db)):
 
 
 @app.get("/api/admin/session_summary.csv", dependencies=[Depends(auth.require_admin)])
-def export_session_summary_csv(institute: str = None, db: Session = Depends(get_db)):
+def export_session_summary_csv(institute: str = None, completion: Completion = None,
+                               db: Session = Depends(get_db)):
     """The dashboard's per-session rows as a flat CSV — one row per
     participant x problem, ready for R/SPSS/pandas."""
     import io
     import csv
     from fastapi.responses import StreamingResponse
 
-    rows = analysis.session_rows(db, institute or None)
+    rows = analysis.session_rows(db, institute or None, completion)
     buf = io.StringIO()
     if rows:
         writer = csv.DictWriter(buf, fieldnames=list(rows[0].keys()))

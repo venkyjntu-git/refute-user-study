@@ -46,14 +46,18 @@ async function adminFetch(path) {
   return res;
 }
 
-const withInstitute = (path, institute) =>
-  institute ? `${path}?institute=${encodeURIComponent(institute)}` : path;
+// Dashboard filters ({ institute, completion }) as a query string; empty
+// values mean "all" and are left out.
+export const withFilters = (path, filters = {}) => {
+  const qs = new URLSearchParams(Object.entries(filters).filter(([, v]) => v)).toString();
+  return qs ? `${path}?${qs}` : path;
+};
 
 export const adminApi = {
   login: (password) =>
     request("/api/admin/login", { method: "POST", body: JSON.stringify({ password }) }),
-  analysis: async (institute) => (await adminFetch(withInstitute("/api/admin/analysis", institute))).json(),
-  responses: async (institute) => (await adminFetch(withInstitute("/api/admin/responses", institute))).json(),
+  analysis: async (filters) => (await adminFetch(withFilters("/api/admin/analysis", filters))).json(),
+  responses: async (filters) => (await adminFetch(withFilters("/api/admin/responses", filters))).json(),
   institutes: async () => (await adminFetch("/api/admin/institutes")).json(),
   // CSVs need the Authorization header, so a plain <a href> can't fetch
   // them: download as a blob and hand the browser an object URL instead.
