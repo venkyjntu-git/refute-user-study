@@ -364,16 +364,16 @@ def sign_up(req: schemas.SignUpRequest, db: Session = Depends(get_db)):
             raise HTTPException(400, f"{name.replace('_', ' ')} is required")
     if not _EMAIL_RE.match(fields["email"]):
         raise HTTPException(400, "Please enter a valid email address.")
-    if not (req.consent_signup_only and req.consent_voluntary and req.consent_contact):
-        raise HTTPException(400, "Please tick all three statements to sign up.")
+    statements = [t.strip() for t in (req.consent_statements or []) if t and t.strip()]
+    if not statements:
+        raise HTTPException(400, "Please tick all the consent statements to sign up.")
     row = models.SignUp(
         **fields,
         phone=(req.phone or "").strip() or None,
         institute=req.institute,
         programming_language=req.programming_language,
-        consent_signup_only=True,
-        consent_voluntary=True,
-        consent_contact=True,
+        consent_language=(req.consent_language or "").strip() or None,
+        consent_statements=statements,
     )
     db.add(row)
     db.commit()
@@ -1041,7 +1041,7 @@ def export_signups_csv(institute: str = None, db: Session = Depends(get_db)):
 
     columns = ["id", "created_at", "full_name", "roll_number", "email", "phone",
                "institute", "programme_branch", "programming_language",
-               "consent_signup_only", "consent_voluntary", "consent_contact"]
+               "consent_language", "consent_statements"]
     buf = io.StringIO()
     writer = csv.writer(buf)
     writer.writerow(columns)
@@ -1050,7 +1050,9 @@ def export_signups_csv(institute: str = None, db: Session = Depends(get_db)):
         q = q.filter(models.SignUp.institute == institute)
     for s in q.order_by(models.SignUp.id).all():
         writer.writerow([
-            s.created_at.isoformat() if c == "created_at" and s.created_at else getattr(s, c)
+            s.created_at.isoformat() if c == "created_at" and s.created_at
+            else " | ".join(s.consent_statements or []) if c == "consent_statements"
+            else getattr(s, c)
             for c in columns
         ])
     buf.seek(0)

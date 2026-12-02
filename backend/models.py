@@ -235,8 +235,9 @@ class SignUp(Base):
     institute = Column(String, nullable=False)              # IITRAM | PSG iTech | JNTU-GV | DHAW | UCEN
     programme_branch = Column(String, nullable=False)       # e.g. "B.Tech CSE"
     programming_language = Column(String, nullable=False)   # Python
-    # The three confirmation statements; the API only accepts all three ticked.
-    consent_signup_only = Column(Boolean, nullable=False)
-    consent_voluntary = Column(Boolean, nullable=False)
-    consent_contact = Column(Boolean, nullable=False)
+    # Consent: the language the form was shown in and the exact statements
+    # ticked (the API only accepts a sign-up with every statement agreed).
+    # Null for sign-ups made before the full consent form existed.
+    consent_language = Column(String, nullable=True)
+    consent_statements = Column(JSON, nullable=True)
     created_at = Column(DateTime, default=dt.datetime.utcnow)

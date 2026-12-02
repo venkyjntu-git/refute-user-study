@@ -72,7 +72,7 @@ class RegisterParticipantResponse(BaseModel):
 
 class SignUpRequest(BaseModel):
     """The pre-study sign-up form (mirrors the Google Form). Emptiness, the
-    email shape and the three consents are checked in the endpoint."""
+    email shape and the consent statements are checked in the endpoint."""
     full_name: str
     roll_number: str
     email: str
@@ -80,9 +80,8 @@ class SignUpRequest(BaseModel):
     institute: Literal["IITRAM", "PSG iTech", "JNTU-GV", "DHAW", "UCEN"]
     programme_branch: str
     programming_language: Literal["Python"]
-    consent_signup_only: bool
-    consent_voluntary: bool
-    consent_contact: bool
+    consent_language: Optional[str] = None
+    consent_statements: Optional[List[str]] = None
 
 
 class SignUpResponse(BaseModel):
