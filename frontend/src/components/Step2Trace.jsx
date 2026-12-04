@@ -39,7 +39,7 @@ function blankDataFlowAnswers(tables) {
   }));
 }
 
-export default function Step2Trace({ session, buggyCode, traceTables, dataFlowTables, mutation, onCompleted }) {
+export default function Step2Trace({ session, buggyCode, traceTables, dataFlowTables, mutation, onCompleted, presentation = false }) {
   const tables = useMemo(() => traceTables || [], [traceTables]);
   const dfTables = useMemo(() => dataFlowTables || [], [dataFlowTables]);
   const [answers, setAnswers] = useState(() => blankAnswers(tables));
@@ -50,8 +50,9 @@ export default function Step2Trace({ session, buggyCode, traceTables, dataFlowTa
   const hasMutation = Boolean(mutation && mutation.prompt);
 
   useEffect(() => {
+    if (presentation) return; // no real session: log nothing
     api.markShown(session.session_id, "buggy_trace").catch(() => {});
-  }, [session.session_id]);
+  }, [session.session_id, presentation]);
 
   const setCount = (t, r, value) => {
     setAnswers((prev) => {
@@ -336,7 +337,7 @@ export default function Step2Trace({ session, buggyCode, traceTables, dataFlowTa
 
       {error && <div className="error-banner">{error}</div>}
 
-      <button onClick={handleSubmit} disabled={loading}>
+      <button onClick={handleSubmit} disabled={presentation || loading}>
         {loading ? "Submitting..." : "Submit trace"}
       </button>
     </div>

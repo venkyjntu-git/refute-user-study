@@ -5,7 +5,7 @@ import SpecPanel from "./SpecPanel";
 
 const emptyPair = () => ({ args: "", expected: "" });
 
-export default function Step1IOPairs({ session, onCompleted }) {
+export default function Step1IOPairs({ session, onCompleted, presentation = false }) {
   const [pairs, setPairs] = useState([emptyPair(), emptyPair(), emptyPair()]);
   const [results, setResults] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -186,7 +186,13 @@ export default function Step1IOPairs({ session, onCompleted }) {
         </div>
       )}
 
-      <button onClick={handleSubmit} disabled={loading}>
+      {/* Presentation mode shows the button students get after a wrong
+          attempt, without needing one. */}
+      {presentation && (
+        <button className="secondary" disabled>Show me two example calls</button>
+      )}
+
+      <button onClick={handleSubmit} disabled={presentation || loading}>
         {loading ? "Checking..." : "Submit pairs"}
       </button>
     </div>

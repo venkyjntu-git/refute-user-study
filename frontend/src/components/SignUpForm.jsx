@@ -26,7 +26,7 @@ function RadioGroup({ name, options, value, onChange }) {
   );
 }
 
-export default function SignUpForm({ onDone }) {
+export default function SignUpForm({ onDone, presentation = false }) {
   // The page is always English; only the consent section follows the picker.
   const [locale, setLocale] = useState("");   // nothing shown until a language is chosen
   const t = SIGNUP_LOCALES[DEFAULT_SIGNUP_LOCALE];
@@ -160,7 +160,7 @@ export default function SignUpForm({ onDone }) {
       )}
 
       {error && <div className="error-banner">{error}</div>}
-      <button onClick={handleSubmit} disabled={loading || !consentComplete}>
+      <button onClick={handleSubmit} disabled={presentation || loading || !consentComplete}>
         {loading ? t.submitting : t.submit}
       </button>
     </div>

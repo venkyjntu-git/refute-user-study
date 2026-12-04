@@ -3,7 +3,7 @@ import { api } from "../api";
 import { extractFunctionName } from "../utils";
 import SpecPanel from "./SpecPanel";
 
-export default function Step3CounterExample({ session, buggyCode, onNext, nextError, hasNextTask }) {
+export default function Step3CounterExample({ session, buggyCode, onNext, nextError, hasNextTask, presentation = false }) {
   const [args, setArgs] = useState("");
   const [predictedCorrect, setPredictedCorrect] = useState("");
   const [predictedBuggy, setPredictedBuggy] = useState("");
@@ -16,6 +16,7 @@ export default function Step3CounterExample({ session, buggyCode, onNext, nextEr
   const placeholder = session.input_placeholder || {};
 
   useEffect(() => {
+    if (presentation) return; // no real session: log and fetch nothing
     api.markShown(session.session_id, "counter_example").catch(() => {});
     // Recap of the student's own Step 1 + Step 2 answers, fetched fresh
     // from the server rather than kept in lifted component state — robust
@@ -23,7 +24,7 @@ export default function Step3CounterExample({ session, buggyCode, onNext, nextEr
     // beyond what the student themselves submitted (see get_my_work's
     // allowlisting in main.py).
     api.getMyWork(session.session_id).then(setMyWork).catch(() => {});
-  }, [session.session_id]);
+  }, [session.session_id, presentation]);
 
   const handleSubmit = async () => {
     if (!args.trim()) {
@@ -129,6 +130,12 @@ export default function Step3CounterExample({ session, buggyCode, onNext, nextEr
         </>
       )}
 
+      {presentation && (
+        <p className="notice">
+          Students see a recap of their own Step 1 and Step 2 answers here.
+        </p>
+      )}
+
       {session.step3_max_attempts ? (
         <StudyRefutation
           session={session}
@@ -136,6 +143,7 @@ export default function Step3CounterExample({ session, buggyCode, onNext, nextEr
           onNext={onNext}
           nextError={nextError}
           hasNextTask={hasNextTask}
+          presentation={presentation}
         />
       ) : (
       <>
@@ -222,7 +230,7 @@ export default function Step3CounterExample({ session, buggyCode, onNext, nextEr
       )}
 
       {!(result && result.fully_successful) && (
-        <button onClick={handleSubmit} disabled={loading}>
+        <button onClick={handleSubmit} disabled={presentation || loading}>
           {loading ? "Checking..." : "Submit counter-example"}
         </button>
       )}
@@ -245,7 +253,7 @@ export default function Step3CounterExample({ session, buggyCode, onNext, nextEr
 // plus the output the TASK requires for it — no prediction of what the
 // program returns — with a limited number of attempts. Feedback is one bit
 // (refuted or not); only an input that breaks the task's rules says why.
-function StudyRefutation({ session, funcName, onNext, nextError, hasNextTask }) {
+function StudyRefutation({ session, funcName, onNext, nextError, hasNextTask, presentation }) {
   const placeholder = session.input_placeholder || {};
   const [args, setArgs] = useState("");
   const [requiredOutput, setRequiredOutput] = useState("");
@@ -363,7 +371,7 @@ function StudyRefutation({ session, funcName, onNext, nextError, hasNextTask }) 
       )}
 
       {!closed && (
-        <button onClick={handleSubmit} disabled={loading}>
+        <button onClick={handleSubmit} disabled={presentation || loading}>
           {loading ? "Checking..." : "Submit"}
         </button>
       )}

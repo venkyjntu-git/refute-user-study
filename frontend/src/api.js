@@ -59,6 +59,7 @@ export const adminApi = {
   analysis: async (filters) => (await adminFetch(withFilters("/api/admin/analysis", filters))).json(),
   responses: async (filters) => (await adminFetch(withFilters("/api/admin/responses", filters))).json(),
   institutes: async () => (await adminFetch("/api/admin/institutes")).json(),
+  presentation: async () => (await adminFetch("/api/admin/presentation")).json(),
   // CSVs need the Authorization header, so a plain <a href> can't fetch
   // them: download as a blob and hand the browser an object URL instead.
   download: async (path, filename) => {

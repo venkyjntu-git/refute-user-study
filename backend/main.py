@@ -46,6 +46,7 @@ import auth
 import models
 import schemas
 import sandbox
+import seed_study
 import trace_table
 
 Base.metadata.create_all(bind=engine)
@@ -1005,6 +1006,71 @@ def admin_responses(institute: str = None, completion: Completion = None,
 def admin_institutes(db: Session = Depends(get_db)):
     rows = db.query(models.Participant.institute).distinct().all()
     return sorted(r[0] for r in rows)
+
+
+def _presentation_answers(task: models.Task) -> dict:
+    """The answer key for one study variant. Grading an empty submission
+    yields the true counts and values without a second tracing path."""
+    problem = next(p for p in seed_study.STUDY_PROBLEMS if p["key"] == task.problem_key)
+    rename = problem["forms"][task.form].get("rename", {})
+    counterexamples = []
+    for call in problem["bugs"][task.bug_kind]["counterexamples"]:
+        call = seed_study.rename_identifiers(call, rename)
+        correct = sandbox.run_call(task.correct_code, call)
+        buggy = sandbox.run_call(task.buggy_code, call)
+        counterexamples.append({
+            "call": call,
+            "correct_output": correct.value_repr if correct.ok else correct.error,
+            "buggy_output": buggy.value_repr if buggy.ok else buggy.error,
+        })
+    return {
+        "control_flow": [
+            trace_table.grade(task, schemas.TraceAnswer(call=c, rows=[], final_output=""))
+            for c in (task.trace_sample_inputs or [])
+        ],
+        "data_flow": [
+            trace_table.grade_data_flow(
+                task, schemas.DataFlowAnswer(call=c, rows=[], final_output=""))
+            for c in (task.trace_data_flow_inputs or [])
+        ],
+        "counterexamples": counterexamples,
+    }
+
+
+@app.get("/api/admin/presentation", dependencies=[Depends(auth.require_admin)])
+def admin_presentation(db: Session = Depends(get_db)):
+    """Everything the study pages display, for every study variant, so an
+    admin can page through them while presenting. Read-only: no sign-up,
+    participant, session or event is ever created."""
+    tasks = (
+        db.query(models.Task)
+        .filter(models.Task.variant_key.isnot(None))
+        .order_by(models.Task.problem_key, models.Task.form, models.Task.bug_kind)
+        .all()
+    )
+    variants = []
+    for task in tasks:
+        materials = schemas.StepMaterialsResponse()
+        _attach_trace_step(materials, task)
+        examples = []
+        for call in (task.io_example_inputs or [])[:2]:
+            result = sandbox.run_call(task.correct_code, call)
+            if result.ok:
+                examples.append({"call": call, "expected": result.value_repr})
+        variants.append({
+            "problem_key": task.problem_key,
+            "form": task.form,
+            "bug_kind": task.bug_kind,
+            "description": task.description,
+            "description_mixed": task.description_mixed or {},
+            "function_signature": task.function_signature,
+            "input_placeholder": task.input_placeholder,
+            "step3_max_attempts": task.step3_max_attempts,
+            "materials": materials,
+            "examples": examples,
+            "answers": _presentation_answers(task),
+        })
+    return {"variants": variants}
 
 
 @app.get("/api/admin/session_summary.csv", dependencies=[Depends(auth.require_admin)])

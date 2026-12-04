@@ -5,6 +5,7 @@ import StudyIntro from "./components/StudyIntro";
 import SignUpForm from "./components/SignUpForm";
 import DemoVideo from "./components/DemoVideo";
 import AdminDashboard from "./components/AdminDashboard";
+import PresentationMode from "./components/PresentationMode";
 import Step1IOPairs from "./components/Step1IOPairs";
 import Step2Trace from "./components/Step2Trace";
 import Step3CounterExample from "./components/Step3CounterExample";
@@ -51,6 +52,9 @@ export default function App() {
   const [taskList, setTaskList] = useState([]);
   const [taskIndex, setTaskIndex] = useState(0);
   const [nextTaskError, setNextTaskError] = useState(null);
+  // Admin only: page through the study screens. Reachable solely from the
+  // logged-in dashboard.
+  const [presenting, setPresenting] = useState(false);
 
   const resetTaskState = () => {
     setBuggyCode(null);
@@ -117,9 +121,12 @@ export default function App() {
   };
 
   if (ADMIN_MODE) {
+    if (presenting) {
+      return <PresentationMode onExit={() => setPresenting(false)} />;
+    }
     return (
       <div className="app-shell admin-shell">
-        <AdminDashboard />
+        <AdminDashboard onPresent={() => setPresenting(true)} />
       </div>
     );
   }

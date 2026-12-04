@@ -184,6 +184,7 @@ service's public URL.
 | POST | `/api/step2/submit` | single trace submission (control flow, data flow, mutation) |
 | POST | `/api/step3/my_work` | recap of the student's own Step 1/2 answers |
 | POST | `/api/step3/submit` | counter-example input + both output predictions |
+| GET  | `/api/admin/presentation` | study pages and answer key for the dashboard's Presentation mode (read-only) |
 | GET  | `/api/admin/export.csv` | every event, one row per event |
 | GET  | `/api/admin/trace_export.csv` | control-flow cells |
 | GET  | `/api/admin/data_flow_export.csv` | data-flow cells |

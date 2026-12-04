@@ -464,7 +464,7 @@ function Downloads({ filters, onError }) {
   );
 }
 
-export default function AdminDashboard() {
+export default function AdminDashboard({ onPresent }) {
   const [loggedIn, setLoggedIn] = useState(Boolean(adminToken.get()));
   const [tab, setTab] = useState("results");
   const [institute, setInstitute] = useState("");
@@ -526,6 +526,9 @@ export default function AdminDashboard() {
           </select>
           <button className="secondary" onClick={load} disabled={loading}>
             {loading ? "Loading..." : "Refresh"}
+          </button>
+          <button className="secondary" onClick={onPresent}>
+            Presentation mode
           </button>
           <button className="secondary" onClick={() => { adminToken.clear(); setLoggedIn(false); }}>
             Log out

@@ -62,7 +62,7 @@ const wholeNumber = (s, min, max) => {
 // Entry point for the counterbalanced study: identity plus the short survey.
 // The server assigns (or, for a returning student, restores) which two
 // problems they get and in which form — nothing here chooses a task.
-export default function StudyIntro({ onRegistered }) {
+export default function StudyIntro({ onRegistered, presentation = false }) {
   const [studentId, setStudentId] = useState("");
   const [institute, setInstitute] = useState("");
   const [nativeLanguage, setNativeLanguage] = useState("");
@@ -179,7 +179,7 @@ export default function StudyIntro({ onRegistered }) {
       </select>
 
       {error && <div className="error-banner">{error}</div>}
-      <button onClick={handleStart} disabled={loading}>
+      <button onClick={handleStart} disabled={presentation || loading}>
         {loading ? "Starting..." : "Start"}
       </button>
     </div>
